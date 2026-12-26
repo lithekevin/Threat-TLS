@@ -100,4 +100,4 @@ Run the tests with `python -m unittest`.
 
 ## License
 
-This project is licensed under the MIT License.
+This project is licensed under the [MIT License](LICENSE).
