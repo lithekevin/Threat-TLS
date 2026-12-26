@@ -1,0 +1,18 @@
+# Uses Zeek as the sensor instead of Suricata:
+#   export COMPOSE_FILE=docker-compose.yml:zeek.yml
+
+services:
+  sensor:
+    image: threat-tls-lab-zeek
+    build:
+      dockerfile_inline: |
+        FROM zeek/zeek:7.1.0@sha256:a9bf4d2831dd9988a7c3b8a695a6d52fea90cce52b05594e268dc8e45b948cf6
+        COPY . /ids/
+    working_dir: /logs
+    volumes:
+      - logs:/logs
+    # -C: containers leave packet checksums unfinished, and Zeek would throw those packets away
+    command: zeek -C -i eth0 /ids/zeek.zeek
+
+  monitor:
+    command: --ids Zeek --log /logs/ssl.log

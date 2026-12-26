@@ -1,0 +1,7 @@
+# The two things Suricata's own TLS log leaves out. handshake.py knows them by their sid.
+
+# SSLv2 server hello: message 4, version 0x0002, 16-byte connection id
+alert tcp any any -> any any (msg:"Server accepts SSLv2"; flow:from_server,established; byte_test:1,&,0x80,0; content:"|04|"; offset:2; depth:1; content:"|00 02|"; offset:5; depth:2; content:"|00 10|"; offset:11; depth:2; sid:1; rev:1;)
+
+# SSLv3/TLS server hello: skip the session id and cipher suite, then the compression method must not be 0
+alert tcp any any -> any any (msg:"Server accepts TLS compression"; flow:from_server,established; content:"|16 03|"; depth:2; content:"|02|"; offset:5; depth:1; byte_jump:1,43; content:!"|00|"; distance:2; within:1; sid:2; rev:1;)

@@ -1,0 +1,15 @@
+%YAML 1.1
+---
+# Added on top of Suricata's default configuration:
+#   suricata -i eth0 --include ids/suricata.yaml -S ids/suricata.rules
+# Threat-TLS needs one JSON line per TLS handshake, and the alerts from its two rules.
+app-layer.protocols.tls.ja3-fingerprints: yes
+outputs:
+  - eve-log:
+      enabled: yes
+      filetype: regular
+      filename: eve-tls.json
+      types:
+        - alert
+        - tls:
+            custom: [version, ja3s]

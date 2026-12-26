@@ -1,0 +1,69 @@
+# A small network to try Threat-TLS on. See README.md in this folder.
+#
+# The servers are DELIBERATELY VULNERABLE. They sit on an internal network with no route to the
+# internet or your own network, and publish no ports. Keep it that way.
+
+name: threat-tls-lab
+
+services:
+  server-nginx:            # nginx 1.24.0 with OpenSSL 1.0.1f
+    build: { context: servers, target: nginx }
+    networks: { lab: { ipv4_address: 10.0.2.7 } }
+    security_opt: ["no-new-privileges:true"]
+
+  server-apache:           # Apache 2.4.7 with OpenSSL 1.0.2o
+    build: { context: servers, target: apache }
+    networks: { lab: { ipv4_address: 10.0.2.5 } }
+    security_opt: ["no-new-privileges:true"]
+
+  client:                  # OpenSSL 1.0.1f, to open weak connections
+    build: { context: servers, target: client }
+    init: true
+    networks: { lab: { ipv4_address: 10.0.2.6 } }
+    security_opt: ["no-new-privileges:true"]
+
+  sensor:                  # Suricata, sharing the client's network to see every connection it opens
+    image: threat-tls-lab-suricata
+    build:
+      context: ../ids
+      dockerfile_inline: |
+        FROM jasonish/suricata:7.0.7@sha256:b76d6bc42a572757d01b9289f1da250c6414ae69183505f694f75cd14025129f
+        COPY . /ids/
+    network_mode: service:client
+    cap_add: [NET_ADMIN, NET_RAW, SYS_NICE]
+    command: -i eth0 --include /ids/suricata.yaml -S /ids/suricata.rules
+    volumes:
+      - logs:/var/log/suricata
+    healthcheck:           # ready once it listens on the network
+      test: ["CMD-SHELL", "grep -q \" 0003 *$$(cat /sys/class/net/eth0/ifindex) \" /proc/net/packet"]
+      start_period: 1m
+      start_interval: 1s
+      interval: 5m
+
+  monitor:                 # Threat-TLS with testssl, nmap, o-saft and Metasploit
+    build: { context: .., dockerfile: lab/monitor/Dockerfile }
+    init: true
+    command: --log /logs/eve-tls.json
+    networks:
+      lab: { ipv4_address: 10.0.2.8 }
+      web: {}
+    ports: ["127.0.0.1:8080:5000"]
+    volumes:
+      - logs:/logs:ro
+      - results:/data
+    depends_on:
+      sensor: { condition: service_healthy }
+      server-nginx: { condition: service_healthy }
+      server-apache: { condition: service_healthy }
+
+networks:
+  lab:
+    internal: true
+    driver_opts:
+      com.docker.network.driver.mtu: 9000   # keeps each server answer in one packet, so the sensors see it whole
+    ipam: { config: [{ subnet: 10.0.2.0/24 }] }
+  web:
+
+volumes:
+  logs:
+  results:

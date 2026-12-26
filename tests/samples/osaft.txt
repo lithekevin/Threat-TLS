@@ -1,0 +1,8 @@
+**WARNING: 409: SSLv2 does not support SNI; cipher checks are done without SNI
+**WARNING: 409: SSLv3 does not support SNI; cipher checks are done without SNI
+**WARNING: parseHandshakeRecord: Server '10.0.2.5:443' (TLSv1): received SSL/TLS warning: Description: unrecognized_name [RFC6066] (112) -> check of virtual server '10.0.2.5' aborted!
+**WARNING: parseHandshakeRecord: Server '10.0.2.5:443' (TLSv1): received SSL/TLS warning: Description: unrecognized_name [RFC6066] (112) -> check of virtual server '10.0.2.5' aborted!
+Connection is safe against Heartbleed attack:	yes
+Connection is safe against Logjam attack:	yes
+Connection is safe against Lucky 13 attack:	no ( SSLv3:IDEA-CBC-SHA SSLv3:DES-CBC3-SHA SSLv3:EDH-RSA-DES-CBC3-SHA SSLv3:ECDHE-RSA-DES-CBC3-SHA)
+Connection is safe against POODLE attack:	no (SSLv3)

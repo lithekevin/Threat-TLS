@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Server Charts</title>
+    <link rel="icon" href="{{ url_for('static', filename='logo.png') }}">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:400,600&display=swap">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.4/dist/chart.umd.min.js" crossorigin="anonymous"
+            integrity="sha384-QNblkbyxBIEDBeWMlGbRmPym07awAt0w3j/IL6gBfgQ85NJYarUUYonyyUpT8zPS"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Open Sans', sans-serif;
+            background-color: #2b2b2b;
+            color: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .navbar {
+            display: flex;
+            align-items: center;
+            background-color: #333;
+            padding: 10px 20px;
+            position: sticky;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            box-sizing: border-box;
+        }
+
+        .navbar img {
+            height: 40px;
+            margin-right: 15px;
+        }
+
+        .navbar h1 {
+            color: #f5f5f5;
+            font-size: 24px;
+            margin: 0;
+        }
+
+        .charts-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(500px, 1fr));
+            grid-gap: 20px;
+            max-width: 1200px;
+            margin: 20px auto;
+        }
+
+        .chart-section {
+            background-color: #1e1e1e;
+            border-radius: 8px;
+        }
+
+        .chart-title {
+            text-align: center;
+            font-size: 18px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        canvas {
+            background-color: #1e1e1e;
+            border-radius: 8px;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .chart-box {
+            position: relative;
+            width: calc(100% - 30px);
+            max-width: 600px;
+            margin: 0 auto 15px;
+        }
+
+        .chart-box canvas {
+            margin: 0;
+        }
+
+        .back-link {
+            text-align: left;
+            margin: 20px;
+        }
+
+        .back-link a {
+            color: #81c995;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .back-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+<div class="navbar">
+    <a href="{{ url_for('index') }}" style="text-decoration: none; color: #f5f5f5; display: flex; align-items: center;">
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="Threat-TLS Logo">
+        <h1>Threat-TLS</h1>
+    </a>
+</div>
+
+<div class="back-link">
+    <a href="{{ url_for('server_details', ip=server_key.split(':')[0], port=server_key.split(':')[1]) }}">
+        <i class="fas fa-arrow-left"></i> Back to Server Details
+    </a>
+</div>
+
+<div class="charts-container">
+    <div class="chart-section">
+        <h2 class="chart-title">Tests Over Time</h2>
+        <canvas id="attackFrequencyChart" style="width:500px; height:300px;"></canvas>
+    </div>
+
+    <div class="chart-section">
+        <h2 class="chart-title">Newest Verdicts by Attack</h2>
+        <div class="chart-box"><canvas id="attackChart"></canvas></div>
+    </div>
+
+    <div class="chart-section">
+        <h2 class="chart-title">Newest Verdicts by Tool</h2>
+        <div class="chart-box"><canvas id="toolChart"></canvas></div>
+    </div>
+
+    <div class="chart-section">
+        <h2 class="chart-title">Newest Verdicts Overall</h2>
+        <canvas id="vulnerabilityStatusChart"></canvas>
+    </div>
+</div>
+
+<script>
+    const serverKey = {{ server_key|tojson }};
+
+    // This red and green can also be told apart by people with red-green colour blindness
+    const STATES = [
+        {label: 'Vulnerable', value: true, color: '#dc3c3d'},
+        {label: 'No clear answer', value: null, color: '#fdd663'},
+        {label: 'Secure', value: false, color: '#81c995'},
+    ];
+
+    // Fetch Data and Render Charts
+    fetch(`/api/server_details/${serverKey}`)
+        .then(response => response.json())
+        .then(({attacks}) => {
+            const frequencyData = {};
+            attacks.forEach(attack => {
+                const date = new Date(attack.timestamp).toLocaleDateString();
+                frequencyData[date] = (frequencyData[date] || 0) + 1;
+            });
+            // Servers are tested again every day; only the newest verdict of each tool counts
+            const newest = [...new Map(attacks.map(attack => [`${attack.attack_name}|${attack.tool}`, attack])).values()];
+
+            renderAttackFrequencyChart(frequencyData);
+            renderVerdictChart('attackChart', newest, 'attack_name', 'tool');
+            renderVerdictChart('toolChart', newest, 'tool', 'attack_name');
+            renderVulnerabilityStatusChart(newest);
+        })
+        .catch(error => console.error('Error fetching server details:', error));
+
+    // One bar per attack (or tool), split by verdict, worst first. Hovering shows which tools (or attacks) they are.
+    function renderVerdictChart(canvasId, results, rowKey, detailKey) {
+        const details = (row, state) => results
+            .filter(result => result[rowKey] === row && result.vulnerable === state.value)
+            .map(result => result[detailKey]);
+        const rows = [...new Set(results.map(result => result[rowKey]))].sort((a, b) =>
+            details(b, STATES[0]).length - details(a, STATES[0]).length || a.localeCompare(b));
+        const canvas = document.getElementById(canvasId);
+        canvas.parentElement.style.height = `${rows.length * 28 + 90}px`;
+        new Chart(canvas, {
+            type: 'bar',
+            data: {
+                labels: rows,
+                datasets: STATES.map(state => ({
+                    label: state.label,
+                    data: rows.map(row => details(row, state).length),
+                    backgroundColor: state.color,
+                    borderColor: '#1e1e1e',  // the background: a small gap between the parts of a bar
+                    borderWidth: {right: 2},
+                    maxBarThickness: 16,
+                }))
+            },
+            options: {
+                indexAxis: 'y',
+                maintainAspectRatio: false,
+                interaction: {mode: 'index', axis: 'y', intersect: false},
+                scales: {
+                    x: {
+                        stacked: true,
+                        title: {display: true, text: 'Number of verdicts', color: '#f5f5f5'},
+                        ticks: {precision: 0, color: '#c2c2c2'},
+                        grid: {color: '#303030'}
+                    },
+                    y: {stacked: true, ticks: {color: '#f5f5f5', autoSkip: false}, grid: {display: false}}
+                },
+                plugins: {
+                    legend: {position: 'bottom', labels: {color: '#f5f5f5'}},
+                    tooltip: {
+                        filter: item => item.raw > 0,
+                        callbacks: {
+                            label: item => `${item.dataset.label}: ${details(item.label, STATES[item.datasetIndex]).join(', ')}`
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    function renderAttackFrequencyChart(data) {
+        const ctx = document.getElementById('attackFrequencyChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: Object.keys(data),
+                datasets: [{
+                    label: 'Number of tests',
+                    data: Object.values(data),
+                    backgroundColor: 'rgba(66, 135, 245, 0.2)',
+                    borderColor: 'rgba(66, 135, 245, 1)',
+                    borderWidth: 2,
+                    fill: true,
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    x: {title: {display: true, text: 'Date', color: '#f5f5f5'}},
+                    y: {title: {display: true, text: 'Number of tests', color: '#f5f5f5'}, beginAtZero: true}
+                },
+                plugins: {
+                    legend: {labels: {color: '#f5f5f5'}},
+                }
+            }
+        });
+    }
+
+    function renderVulnerabilityStatusChart(results) {
+        const ctx = document.getElementById('vulnerabilityStatusChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'pie',
+            data: {
+                labels: STATES.map(state => state.label),
+                datasets: [{
+                    data: STATES.map(state => results.filter(result => result.vulnerable === state.value).length),
+                    backgroundColor: STATES.map(state => state.color),
+                    borderColor: '#1e1e1e',
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {position: 'bottom', labels: {color: '#f5f5f5'}}
+                }
+            }
+        });
+    }
+</script>
+</body>
+</html>

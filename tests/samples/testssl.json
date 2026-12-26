@@ -1,0 +1,104 @@
+[
+         {
+              "id"           : "service",
+              "ip"           : "10.0.2.7/10.0.2.7",
+              "port"         : "443",
+              "severity"     : "INFO",
+              "finding"      : "HTTP"
+          }
+,         {
+              "id"           : "pre_128cipher",
+              "ip"           : "10.0.2.7/10.0.2.7",
+              "port"         : "443",
+              "severity"     : "INFO",
+              "finding"      : "No 128 cipher limit bug"
+          }
+,         {
+              "id"           : "heartbleed",
+              "ip"           : "10.0.2.7/10.0.2.7",
+              "port"         : "443",
+              "severity"     : "CRITICAL",
+              "cve"          : "CVE-2014-0160",
+              "cwe"          : "CWE-119",
+              "finding"      : "VULNERABLE"
+          }
+,         {
+              "id"           : "CCS",
+              "ip"           : "10.0.2.7/10.0.2.7",
+              "port"         : "443",
+              "severity"     : "CRITICAL",
+              "cve"          : "CVE-2014-0224",
+              "cwe"          : "CWE-310",
+              "finding"      : "VULNERABLE"
+          }
+,         {
+              "id"           : "ROBOT",
+              "ip"           : "10.0.2.7/10.0.2.7",
+              "port"         : "443",
+              "severity"     : "OK",
+              "cve"          : "CVE-2017-17382 CVE-2017-17427 CVE-2017-17428 CVE-2017-13098 CVE-2017-1000385 CVE-2017-13099 CVE-2016-6883 CVE-2012-5081 CVE-2017-6168",
+              "cwe"          : "CWE-203",
+              "finding"      : "not vulnerable"
+          }
+,         {
+              "id"           : "CRIME_TLS",
+              "ip"           : "10.0.2.7/10.0.2.7",
+              "port"         : "443",
+              "severity"     : "OK",
+              "cve"          : "CVE-2012-4929",
+              "cwe"          : "CWE-310",
+              "finding"      : "not vulnerable"
+          }
+,         {
+              "id"           : "LOGJAM",
+              "ip"           : "10.0.2.7/10.0.2.7",
+              "port"         : "443",
+              "severity"     : "OK",
+              "cve"          : "CVE-2015-4000",
+              "cwe"          : "CWE-310",
+              "finding"      : "not vulnerable, no DH EXPORT ciphers,"
+          }
+,         {
+              "id"           : "LOGJAM-common_primes",
+              "ip"           : "10.0.2.7/10.0.2.7",
+              "port"         : "443",
+              "severity"     : "OK",
+              "cve"          : "CVE-2015-4000",
+              "cwe"          : "CWE-310",
+              "finding"      : "no DH key with <= TLS 1.2"
+          }
+,         {
+              "id"           : "BEAST_CBC_SSL3",
+              "ip"           : "10.0.2.7/10.0.2.7",
+              "port"         : "443",
+              "severity"     : "MEDIUM",
+              "cve"          : "CVE-2011-3389",
+              "cwe"          : "CWE-20",
+              "finding"      : "ECDHE-RSA-AES256-SHA AECDH-AES256-SHA AES256-SHA CAMELLIA256-SHA ECDHE-RSA-DES-CBC3-SHA AECDH-DES-CBC3-SHA DES-CBC3-SHA ECDHE-RSA-AES128-SHA AECDH-AES128-SHA AES128-SHA SEED-SHA CAMELLIA128-SHA IDEA-CBC-SHA DES-CBC-SHA"
+          }
+,         {
+              "id"           : "BEAST_CBC_TLS1",
+              "ip"           : "10.0.2.7/10.0.2.7",
+              "port"         : "443",
+              "severity"     : "MEDIUM",
+              "cve"          : "CVE-2011-3389",
+              "cwe"          : "CWE-20",
+              "finding"      : "ECDHE-RSA-AES256-SHA AECDH-AES256-SHA AES256-SHA CAMELLIA256-SHA ECDHE-RSA-DES-CBC3-SHA AECDH-DES-CBC3-SHA DES-CBC3-SHA ECDHE-RSA-AES128-SHA AECDH-AES128-SHA AES128-SHA SEED-SHA CAMELLIA128-SHA IDEA-CBC-SHA DES-CBC-SHA"
+          }
+,         {
+              "id"           : "BEAST",
+              "ip"           : "10.0.2.7/10.0.2.7",
+              "port"         : "443",
+              "severity"     : "LOW",
+              "cve"          : "CVE-2011-3389",
+              "cwe"          : "CWE-20",
+              "finding"      : "VULNERABLE -- but also supports higher protocols  TLSv1.1 TLSv1.2 (likely mitigated)"
+          }
+,         {
+              "id"           : "scanTime",
+              "ip"           : "10.0.2.7/10.0.2.7",
+              "port"         : "443",
+              "severity"     : "INFO",
+              "finding"      : "38"
+          }
+]
